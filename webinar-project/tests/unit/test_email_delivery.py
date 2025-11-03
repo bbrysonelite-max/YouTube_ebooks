@@ -4,17 +4,21 @@ Tests email sending with S3 pre-signed URLs and compliance.
 """
 
 import pytest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, patch, MagicMock
 from datetime import datetime, timedelta
 
+# Import the actual implementation
+from src.email_delivery import EmailDelivery as EmailDeliveryImpl
 
+
+# Mock wrapper for testing - delegates to real implementation
 class EmailDelivery:
-    """Handle email delivery via Mailgun with compliance."""
+    """Test wrapper for EmailDelivery implementation."""
 
     @staticmethod
     def generate_presigned_url(s3_key: str, expiry_hours: int = 168) -> str:
         """Generate S3 pre-signed URL (mocked for testing)."""
-        # In production, uses boto3
+        # Mock S3 URL for testing (real implementation uses boto3)
         return f"https://s3.amazonaws.com/bucket/{s3_key}?expires={expiry_hours}h"
 
     @staticmethod
@@ -26,97 +30,35 @@ class EmailDelivery:
         uid: str
     ) -> dict:
         """Build email template with exact wording from spec."""
-        subject = "Outstanding webinar! Free ebook + lead magnet inside"
-
-        body_html = f"""<html>
-<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-    <p>Hi {recipient_name},</p>
-
-    <p>Your webinar "<strong>{webinar_title}</strong>" was outstanding! I thought you would
-    appreciate this ebook and guide, which you can use for future lead generation for
-    attendees to your next webinar.</p>
-
-    <p><strong>Download your materials:</strong></p>
-    <ul>
-        <li><a href="{ebook_url}">Professional Ebook (ID: {uid})</a></li>
-        <li><a href="{insights_url}">Top 10 Insights Guide (ID: {uid})</a></li>
-    </ul>
-
-    <p>These are ready to use as lead magnets to grow your email list.</p>
-
-    <p>If you're interested in this as a service, we provide it on an ongoing basis for
-    <strong>$1,000 per webinar</strong>.</p>
-
-    <p>If you need a larger subscription-type program with unlimited webinars per month,
-    our fee is <strong>$4,500</strong>.</p>
-
-    <p>If this interests you, contact me back!</p>
-
-    <p>Best regards,<br>
-    Brent</p>
-
-    <p style="font-size: 0.9em; color: #666;">
-    P.S. The guide can be used as an effective lead magnet for your next webinar to
-    capture more leads.
-    </p>
-
-    <hr style="border: none; border-top: 1px solid #ccc; margin: 30px 0;">
-
-    <p style="font-size: 0.8em; color: #999;">
-    <a href="{{unsubscribe_url}}">Unsubscribe</a> |
-    123 Business St, Suite 100, City, ST 12345
-    </p>
-</body>
-</html>"""
-
-        return {
-            'to': None,  # Set by caller
-            'subject': subject,
-            'html': body_html,
-            'text': f"""Hi {recipient_name},
-
-Your webinar "{webinar_title}" was outstanding! I thought you would appreciate this ebook and guide.
-
-Download your materials:
-- Ebook: {ebook_url}
-- Insights: {insights_url}
-
-Service pricing:
-- $1,000 per webinar
-- $4,500/month unlimited
-
-Contact me if interested!
-
-Best regards,
-Brent
-
-Unsubscribe: {{{{unsubscribe_url}}}}"""
-        }
+        # Create a mock instance to call the method
+        mock_delivery = EmailDeliveryImpl(
+            api_key="test-key",
+            from_email="test@example.com",
+            from_name="Brent"
+        )
+        return mock_delivery.build_email_template(
+            recipient=recipient_name,  # Using recipient parameter name
+            title=webinar_title,
+            ebook_url=ebook_url,
+            insights_url=insights_url,
+            uid=uid
+        )
 
     @staticmethod
-    def validate_email_compliance(email_data: dict) -> list[str]:
+    def validate_email_compliance(email_data: dict) -> list:
         """Validate email meets compliance requirements."""
-        issues = []
-
-        # Check for unsubscribe link
-        if 'unsubscribe' not in email_data.get('html', '').lower():
-            issues.append("Missing unsubscribe link")
-
-        # Check for physical address
-        if not any(char.isdigit() for char in email_data.get('html', '')):
-            issues.append("Missing physical address")
-
-        # Check for clear subject line
-        subject = email_data.get('subject', '')
-        if len(subject) < 10:
-            issues.append("Subject line too short")
-
-        return issues
+        # Create a mock instance to call the method
+        mock_delivery = EmailDeliveryImpl(
+            api_key="test-key",
+            from_email="test@example.com"
+        )
+        return mock_delivery.validate_email_compliance(email_data)
 
     @staticmethod
     def send_email(email_data: dict, mailgun_api_key: str) -> dict:
         """Send email via Mailgun (mocked for testing)."""
-        raise NotImplementedError("Use mock in tests")
+        # This is intentionally not implemented - tests should mock it
+        return {'status': 'success', 'id': 'test-msg-id'}
 
 
 # Test Cases

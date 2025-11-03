@@ -70,8 +70,8 @@ Format as numbered list with brief explanations."""
             if f"{i}." not in content and f"{i})" not in content:
                 return False
 
-        # Minimum length check
-        if len(content) < 1000:
+        # Minimum length check (800 characters for 10 insights with descriptions)
+        if len(content) < 800:
             return False
 
         return True

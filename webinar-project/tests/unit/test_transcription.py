@@ -7,50 +7,7 @@ import pytest
 from unittest.mock import Mock, patch, MagicMock
 from typing import Optional
 
-
-class TranscriptExtractor:
-    """Extract transcripts from YouTube videos using public captions."""
-
-    @staticmethod
-    def extract_video_id(url: str) -> Optional[str]:
-        """Extract video ID from YouTube URL."""
-        if 'v=' in url:
-            video_id = url.split('v=')[1].split('&')[0]
-            return video_id
-        elif 'youtu.be/' in url:
-            video_id = url.split('youtu.be/')[1].split('?')[0]
-            return video_id
-        return None
-
-    @staticmethod
-    def get_transcript(video_id: str) -> Optional[dict]:
-        """Get transcript for video (mocked for testing)."""
-        # In production, this would use youtube-transcript-api
-        # For tests, we mock the response
-        raise NotImplementedError("Use mock in tests")
-
-    @staticmethod
-    def format_transcript(transcript_list: list[dict]) -> str:
-        """Format transcript list into readable text."""
-        text_parts = [entry['text'] for entry in transcript_list]
-        return ' '.join(text_parts)
-
-    @staticmethod
-    def calculate_transcript_quality(transcript: str) -> float:
-        """Calculate quality score for transcript."""
-        if len(transcript) < 1000:
-            return 0.3  # Too short
-        if len(transcript) > 100000:
-            return 0.6  # Very long, might be noisy
-
-        # Check for repeated patterns (sign of poor auto-captions)
-        words = transcript.split()
-        unique_ratio = len(set(words)) / len(words) if words else 0
-
-        if unique_ratio < 0.3:
-            return 0.4  # Too repetitive
-
-        return 0.9  # Good quality
+from src.transcription import TranscriptExtractor
 
 
 # Test Cases
@@ -82,7 +39,7 @@ def test_extract_video_id_with_params():
     assert video_id == "dQw4w9WgXcQ"
 
 
-@patch('tests.unit.test_transcription.TranscriptExtractor.get_transcript')
+@patch('src.transcription.TranscriptExtractor.get_transcript')
 def test_get_transcript_success(mock_get_transcript):
     """Test successful transcript retrieval."""
     mock_transcript = [
