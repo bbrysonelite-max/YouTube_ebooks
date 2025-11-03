@@ -7,3 +7,16 @@ weasyprint==60.1
 requests==2.31.0
 apify-client==1.7.1
 python-dotenv==1.0.0
+
+# OpenAI (GPT-4 content generation + Whisper audio transcription)
+openai==1.12.0
+
+# Audio download and processing
+yt-dlp==2023.12.30
+ffmpeg-python==0.2.0
+
+# Email delivery
+sendgrid==6.11.0
+
+# AWS S3 (optional - for PDF hosting)
+boto3==1.34.34
